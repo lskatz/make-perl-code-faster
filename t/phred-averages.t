@@ -80,16 +80,16 @@ sub average_phred_lookups_map{
     return $average;    
 }
 
+# test the reads with 0....0 and 40....40 scores with each function
 is(average_phred($$random_scores[0]), 1, 'First read should have a Phred average of 1 (all 0 scores)');
 is(average_phred($$random_scores[1]), 0.0001, 'Second read should have a Phred average of 0.0001 (all 40 scores)');
-
 is(average_phred_lookups($$random_scores[0]), 1, 'First read should have a Phred average of 1 (all 0 scores) using lookups');
 is(average_phred_lookups($$random_scores[1]), 0.0001, 'Second read should have a Phred average of 0.0001 (all 40 scores) using lookups');
-
 is(average_phred_lookups_map($$random_scores[0]), 1, 'First read should have a Phred average of 1 (all 0 scores) using lookups and map');
 is(average_phred_lookups_map($$random_scores[1]), 0.0001, 'Second read should have a Phred average of 0.0001 (all 40 scores) using lookups and map');
 
-my $results = timethese(300, {
+# benchmark the methods
+cmpthese(300, {
     'average_phred' => sub {
         for my $phred_string (@$random_scores) {
             average_phred($phred_string);
