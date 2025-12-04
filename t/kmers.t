@@ -6,7 +6,7 @@ use Benchmark ':all';
 use Test::More 'no_plan';
 use Data::Dumper;
 
-my $k = 21; # kmer length
+my $k = 4; # kmer length
 
 # Create random DNA string
 my @DNA   = "";
@@ -17,6 +17,7 @@ for(1..300){
 }
 my $DNA = join("", @DNA);
 note "DNA string is:$DNA";
+note "k is $k";
 
 my $expected = kmersBySubstr($DNA, $k);
 
@@ -27,6 +28,7 @@ is(substr($$expected[-1],-1,1), substr($DNA,-1,1), "Last nt of DNA is last nt of
 
 is_deeply(kmersBySubstr($DNA, $k), $expected, "kmersBySubstr");
 is_deeply(unpackKmers($DNA, $k), $expected, "unpackKmers");
+is_deeply(unpackKmers2($DNA, $k), $expected, "unpackKmers2");
 is_deeply(regexSlidingWindow($DNA, $k), $expected, "regexSlidingWindow");
 is_deeply(kmersByMap($DNA, $k), $expected, "kmersByMap");
 is_deeply(kmersBySplittingAndJoining($DNA, $k), $expected, "kmersBySplittingAndJoining");
@@ -55,6 +57,21 @@ sub unpackKmers{
     );
   }
   return \@kmer;
+}
+
+sub unpackKmers2{
+    my ($DNA, $k) = @_;
+
+    my @kmers;
+    my $template = "(A$k)*";
+    for(my $startIdx=0; $startIdx<$k; $startIdx++){
+      my $thisDna = substr($DNA, $startIdx);
+      push(@kmers,
+                grep{length($_)==$k}
+                unpack($template, $thisDna)
+              );
+    }
+    return \@kmers;
 }
 
 sub regexSlidingWindow{
@@ -118,6 +135,7 @@ printf("Running with Perl %s on %s\n%s\n", $^V, $^O, '-' x 80);
 cmpthese(1e4, {
         'kmersBySubstr'              => sub { kmersBySubstr($DNA, $k) },
         'unpackKmers'                => sub { unpackKmers($DNA, $k) },
+        'unpackKmers2'               => sub { unpackKmers2($DNA, $k) },
         'regexSlidingWindow'         => sub { regexSlidingWindow($DNA,$k) },
         'kmersByMap'                 => sub { kmersByMap($DNA, $k) },
         'kmersBySplittingAndJoining' => sub { kmersBySplittingAndJoining($DNA, $k) },
